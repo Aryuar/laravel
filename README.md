@@ -1,70 +1,71 @@
-# Laravel Docker Başlangıç Ortamı
+# Nutrition & Fitness Tracker (Laravel)
 
-Bu repo, Nginx ve PostgreSQL kullanarak Laravel projeleri geliştirmek için hazır bir Docker ortamı sağlar.
+A web application for tracking meals and workouts, built with **Laravel**, **PostgreSQL** and **Docker** as part of my Management Information Systems coursework at Istanbul University.
 
-### Gereksinimler
-- Docker
-- Docker Compose
+Users (customers) can log the foods they eat and the exercises they do, so the app can keep track of calories taken in and burned.
 
-### Hızlı Kurulum ve Başlangıç
+## What's in this repo
 
-1.  **Repoyu Klonla**
+The project was built in two stages, kept in two folders:
 
-    ```bash
-    git clone https://github.com/akadal/laravel
-    cd laravel
-    ```
+| Folder | Stage | What it contains |
+|---|---|---|
+| `laravel/` | v1 – Data model (Nov 2025) | Relational database design: Eloquent models, migrations and relationships |
+| `laravel/laravel/` | v2 – Application (Jan 2026) | Full CRUD web pages and a REST API on top of a simplified schema |
 
-2.  **Docker Konteynerlarını Oluştur ve Başlat**
+### v1 – Database design
+- **Entities:** Customer, Meal, Food, Activity, Exercise
+- **One-to-many:** a customer has many meals and many activities
+- **Many-to-many with pivot data:**
+  - `food_meal` – which foods are in a meal, with portion size (grams)
+  - `activity_exercise` – which exercises make up a workout, with sets and reps
+- Foods store **calories per 100 g**; exercises store a **MET value** for calorie-burn calculations
 
-    Bu komut, gerekli imajları indirip build edecek ve konteynerları arka planda çalıştıracaktır.
+### v2 – CRUD application & API
+- Resource controllers with create / read / update / delete for **customers, foods, meals, exercises and activities**
+- Blade views for managing customers (list, detail, create, edit)
+- REST API endpoint (`/api/customersapi`) returning customer data as JSON
 
-    ```bash
-    docker-compose up -d --build
-    ```
+## Tech stack
+- **Backend:** PHP, Laravel (Eloquent ORM, migrations, resource controllers, Blade)
+- **Database:** PostgreSQL 15
+- **Infrastructure:** Docker & Docker Compose (PHP-FPM, Nginx, PostgreSQL)
 
-3.  **Yeni Bir Laravel Projesi Oluştur**
+## Running locally (v2)
 
-    Aşağıdaki komut, çalışan `app` konteyneri içinde Composer'ı kullanarak `laravel` adında yeni bir proje oluşturur.
+Requirements: Docker and Docker Compose.
 
-    ```bash
-    docker-compose exec app composer create-project laravel/laravel laravel
-    ```
-    > **Not:** Nginx konfigürasyonu, projenin `laravel` isimli bir alt klasörde olmasını bekleyecek şekilde ayarlanmıştır.
+```bash
+git clone https://github.com/Aryuar/laravel.git
+cd laravel/laravel
 
-4.  **`.env` Dosyasını Yapılandır**
+# Start the containers (PHP, Nginx, PostgreSQL)
+docker-compose up -d --build
 
-    Proje ana dizininde, oluşturulan `laravel` klasörünün içindeki `.env.example` dosyasını kopyalayarak `.env` dosyasını oluşturun.
+# Install dependencies and set up the environment
+docker-compose exec app composer install --working-dir=laravel
+cp laravel/.env.example laravel/.env
+```
 
-    ```bash
-    cp laravel/.env.example laravel/.env
-    ```
+In `laravel/.env`, set the database connection:
 
-    Oluşturduğunuz `laravel/.env` dosyasını açın ve veritabanı ayarlarını aşağıdaki gibi güncelleyin:
+```env
+DB_CONNECTION=pgsql
+DB_HOST=db
+DB_PORT=5432
+DB_DATABASE=laravel
+DB_USERNAME=user
+DB_PASSWORD=password
+```
 
-    ```env
-    DB_CONNECTION=pgsql
-    DB_HOST=db
-    DB_PORT=5432
-    DB_DATABASE=laravel
-    DB_USERNAME=user
-    DB_PASSWORD=password
-    ```
+Then:
 
-5.  **Uygulama Anahtarını (APP_KEY) Oluştur**
+```bash
+docker-compose exec app php laravel/artisan key:generate
+docker-compose exec app php laravel/artisan migrate
+```
 
-    ```bash
-    docker-compose exec app php laravel/artisan key:generate
-    ```
+Open **http://localhost:2020/customers** in your browser.
 
-6. **Veritabanını Hazırla**
-
-    ```bash
-    docker-compose exec app php laravel/artisan migrate:fresh
-    ```
-
-### Erişim
-
-Kurulum tamamlandı. Artık projenize tarayıcınızdan erişebilirsiniz:
-
-**http://localhost:2020**
+## Acknowledgements
+The Docker environment is based on the Laravel starter template provided in the course by the instructor.
